@@ -1,0 +1,115 @@
+
+# Barbearia Premium — Controle de Estoque
+
+Aplicação web para controle de estoque de produtos da barbearia, construída com **Node.js (Express)** e **PostgreSQL**, servindo um front-end simples em `index.html` estilizado por `style.css`.
+
+## 📦 Stack & Pacotes
+- **Node.js** (tipo `commonjs`) com **Express 5** e **CORS**
+- **PostgreSQL** via **pg**
+- **body-parser** para parsing de requisições
+- Front-end estático: `index.html` + `style.css`
+
+## 📁 Estrutura do projeto
+```text
+.
+├── index.html          # Página inicial com formulário/lista
+├── style.css           # Estilos da página
+├── server.js           # Servidor Express + rotas REST
+├── db.js               # Conexão e bootstrap do banco (tabela produtos)
+├── package.json        # Metadados e scripts
+├── package-lock.json   # Lockfile do npm
+└── README.md           # Este arquivo
+```
+
+## ✨ Funcionalidades
+- Cadastrar produtos (nome, código de barras, preço, quantidade, descrição)
+- Listar produtos
+- Atualizar estoque (entrada/saída, nunca negativo)
+- Remover produto
+
+## 🚀 Pré‑requisitos
+- Node.js **>= 18**
+- PostgreSQL **>= 14**
+
+## 🔧 Configuração
+1. **Crie o banco no PostgreSQL** (via psql ou pgAdmin). Guarde: `host`, `database`, `user`, `password`, `port`.
+2. **Ajuste credenciais no `db.js`**:
+   ```js
+   const { Pool } = require('pg');
+   const pool = new Pool({
+     user: 'postgres',
+     host: 'localhost',
+     database: 'meu banco',   // ajuste para o nome do seu banco
+     password: 'postgrefatec',// sua senha
+     port: 5432,
+   });
+   ```
+   Na primeira execução, a tabela `produtos` é criada automaticamente se não existir.
+
+### Variáveis de ambiente (opcional, recomendado)
+Em produção, use variáveis de ambiente em vez de dados fixos:
+```js
+const pool = new Pool({
+  user: process.env.PGUSER,
+  host: process.env.PGHOST || 'localhost',
+  database: process.env.PGDATABASE,
+  password: process.env.PGPASSWORD,
+  port: parseInt(process.env.PGPORT || '5432', 10),
+});
+```
+> Inclua um arquivo `.env` (não versionado) e configure seu sistema/host para ler essas variáveis.
+
+## ⚙️ Instalação
+1. Instale dependências:
+   ```bash
+   npm install
+   ```
+   > O `package.json` já inclui `express`, `cors`, `pg` e `body-parser`.
+
+2. Rode a aplicação:
+   ```bash
+   npm start
+   ```
+   Por padrão, o servidor sobe na **porta 3000** (ou `PORT` se definida).
+
+3. Acesse:
+   ```
+   http://localhost:3000/
+   ```
+
+## 🧪 Endpoints da API
+### Criar produto
+`POST /produtos`
+```json
+{
+  "nome": "Pomada Modeladora",
+  "codigo_barra": "7891234567890",
+  "preco": 29.90,
+  "quantidade": 10,
+  "descricao": "Fixação média, acabamento matte"
+}
+```
+**Respostas**:
+- `201 Created` → produto criado
+- `400 Bad Request` → validação: preço inválido ou código repetido
+
+### Listar produtos
+`GET /produtos`
+- `200 OK` com lista dos produtos
+
+### Atualizar estoque
+`PATCH /produtos/:id/estoque`
+```json
+{ "quantidade": -1 } // use +1 para entrada e -1 para saída
+```
+- Garante que quantidade nunca fique negativa
+
+### Remover produto
+`DELETE /produtos/:id`
+- `200 OK` quando removido
+- `404 Not Found` se não existir
+
+## 🎨 Front-end
+O `style.css` aplica tema escuro com acentos dourados, layout responsivo, cartões, e controles de estoque (botões +/−) na lista de produtos.
+
+

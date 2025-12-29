@@ -1,0 +1,16 @@
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+
+npm install express pg cors body-parser
+
+npm install
+npm init -y
+
+node server.js
+
+
+CREATE TABLE alunos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    curso VARCHAR(100) NOT NULL
+);

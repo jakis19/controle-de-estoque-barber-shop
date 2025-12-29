@@ -1,0 +1,21 @@
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    codigo_barra VARCHAR(255) NOT NULL UNIQUE,
+    preco NUMERIC(10,2) NOT NULL,
+    quantidade INT NOT NULL DEFAULT 0,
+    descricao TEXT
+);
+
+
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+	preco NUMERIC(10,2) NOT NULL,
+    quantidade INT NOT NULL DEFAULT 0,
+    descricao TEXT
+   
+);
+
+alter table produtos add column codigo_barra varchar(50)
+select * from produtos

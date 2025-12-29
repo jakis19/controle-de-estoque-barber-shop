@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Barbearia Premium - Cadastro de Produtos</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="brand">
+    <div class="logo">✂</div>
+    <h1>Barbearia Premium</h1>
+    <p>CONTROLE DE ESTOQUE</p>
+  </header>
+
+  <main class="container">
+    <section class="card form-card">
+      <h2>Cadastrar Novo Produto</h2>
+      <form id="formProduto">
+        <input type="text" id="nome" placeholder="Nome do Produto" required>
+        <input type="text" id="codigo_barra" placeholder="Código de Barras" required>
+        <input type="text" id="preco" placeholder="Preço (R$)" required>
+        <input type="number" id="quantidade" placeholder="Quantidade em Estoque" required min="0">
+        <textarea id="descricao" placeholder="Descrição"></textarea>
+        <button type="submit" class="btn">Salvar Produto</button>
+      </form>
+    </section>
+
+    <section class="card list-card">
+      <h2>Lista de Produtos</h2>
+      <div id="lista" class="produto-list">
+        <p class="empty">Nenhum produto cadastrado ainda</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('formProduto');
+    const lista = document.getElementById('lista');
+
+    async function carregarProdutos() {
+      try {
+        const res = await fetch('/produtos');
+        const produtos = await res.json();
+
+        if (!produtos || produtos.length === 0) {
+          lista.innerHTML = '<p class="empty">Nenhum produto cadastrado ainda</p>';
+          return;
+        }
+
+        lista.innerHTML = produtos.map(p => `
+          <div class="produto" data-id="${p.id}">
+            <div class="produto-info">
+              <strong class="nome">${escapeHtml(p.nome)}</strong>
+              <div class="barcode">Código: ${escapeHtml(p.codigo_barra || '')}</div>
+              <span class="desc">${escapeHtml(p.descricao || '')}</span>
+              <div class="estoque-control">
+                <button class="btn-estoque" type="button" onclick="diminuirEstoque(${p.id})">−</button>
+                <span class="qty">Estoque: ${Number(p.quantidade || 0)}</span>
+                <button class="btn-estoque" type="button" onclick="aumentarEstoque(${p.id})">+</button>
+              </div>
+            </div>
+            <div class="produto-preco">R$ ${Number(p.preco).toFixed(2).replace('.', ',')}</div>
+            <button class="btn-remover" type="button" onclick="removerProduto(${p.id})">✕</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Erro ao carregar produtos:', err);
+        lista.innerHTML = '<p class="empty">Erro ao carregar produtos</p>';
+      }
+    }
+
+    async function aumentarEstoque(id) {
+      try {
+        const res = await fetch(`/produtos/${id}/estoque`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quantidade: 1 })
+        });
+        if (!res.ok) throw new Error('Erro ao atualizar');
+        await carregarProdutos();
+      } catch (err) {
+        console.error('Erro:', err);
+        alert('Erro ao aumentar estoque');
+      }
+    }
+
+    async function diminuirEstoque(id) {
+      try {
+        const res = await fetch(`/produtos/${id}/estoque`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quantidade: -1 })
+        });
+        if (!res.ok) throw new Error('Erro ao atualizar');
+        await carregarProdutos();
+      } catch (err) {
+        console.error('Erro:', err);
+        alert('Erro ao diminuir estoque');
+      }
+    }
+
+    async function removerProduto(id) {
+      if (!confirm('Tem certeza que deseja remover este produto?')) return;
+      try {
+        const res = await fetch(`/produtos/${id}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('Erro ao remover');
+        await carregarProdutos();
+      } catch (err) {
+        console.error('Erro:', err);
+        alert('Erro ao remover produto');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const codigo_barra = document.getElementById('codigo_barra').value.trim();
+      const precoInput = document.getElementById('preco').value.trim();
+      const quantidade = parseInt(document.getElementById('quantidade').value) || 0;
+      const descricao = document.getElementById('descricao').value.trim();
+
+      if (!nome) { alert('Informe o nome do produto'); return; }
+      if (!codigo_barra) { alert('Informe o código de barras'); return; }
+
+      const preco = parseFloat(precoInput.replace(',', '.'));
+      if (isNaN(preco)) { alert('Preço inválido'); return; }
+
+      try {
+        const res = await fetch('/produtos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nome, codigo_barra, preco, quantidade, descricao })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Erro ao salvar');
+          return;
+        }
+
+        form.reset();
+        await carregarProdutos();
+      } catch (err) {
+        console.error('Erro ao enviar:', err);
+        alert('Erro ao enviar dados');
+      }
+    });
+
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return String(text || '').replace(/[&<>"']/g, m => map[m]);
+    }
+
+    carregarProdutos();
+  </script>
+</body>
+</html>
